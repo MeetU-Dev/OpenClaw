@@ -4,6 +4,7 @@ import type { TemplateContext } from "../templating.js";
 import type { VerboseLevel } from "../thinking.js";
 import type { GetReplyOptions } from "../types.js";
 import type { FollowupRun } from "./queue.js";
+import { createInternalHookEvent, triggerInternalHook } from "../../hooks/internal-hooks.js";
 import { resolveAgentModelFallbacksOverride } from "../../agents/agent-scope.js";
 import { runWithModelFallback } from "../../agents/model-fallback.js";
 import { isCliProvider } from "../../agents/model-selection.js";
@@ -77,6 +78,21 @@ export async function runMemoryFlushIfNeeded(params: {
 
   if (!shouldFlushMemory) {
     return params.sessionEntry;
+  }
+
+  if (shouldFlushMemory && params.sessionKey && params.sessionStore && params.storePath) {
+    // Lifecycle hook: Memory Flush Start
+    const hookEvent = createInternalHookEvent(
+      "agent",
+      "flush",
+      params.sessionKey,
+      {
+        sessionId: params.followupRun.run.sessionId,
+      }
+    );
+    await triggerInternalHook(hookEvent);
+
+    const contextTokensUsed = params.sessionEntry?.contextTokens ?? 0;
   }
 
   let activeSessionEntry = params.sessionEntry;
