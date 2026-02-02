@@ -1905,7 +1905,7 @@ export class MemoryIndexManager {
     if (this.provider.id === "voyage" && this.voyage) {
       const entries = Object.entries(this.voyage.headers)
         .filter(([key]) => key.toLowerCase() !== "authorization")
-        .toSorted(([a], [b]) => a.localeCompare(b))
+        .sort(([a], [b]) => a.localeCompare(b))
         .map(([key, value]) => [key, value]);
       return hashText(
         JSON.stringify({

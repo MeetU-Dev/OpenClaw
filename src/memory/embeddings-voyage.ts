@@ -83,9 +83,9 @@ export async function resolveVoyageEmbeddingClient(
   const baseUrl = remoteBaseUrl || providerConfig?.baseUrl?.trim() || DEFAULT_VOYAGE_BASE_URL;
   const headerOverrides = Object.assign({}, providerConfig?.headers, remote?.headers);
   const headers: Record<string, string> = {
+    ...headerOverrides,
     "Content-Type": "application/json",
     Authorization: `Bearer ${apiKey}`,
-    ...headerOverrides,
   };
   const model = normalizeVoyageModel(options.model);
   return { baseUrl, headers, model };

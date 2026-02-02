@@ -81,7 +81,7 @@ async function submitVoyageBatch(params: {
   form.append(
     "file",
     new Blob([jsonl], { type: "application/jsonl" }),
-    `memory-embeddings.${hashText(String(Date.now()))}.jsonl`,
+    `memory-embeddings.${Date.now()}.${Math.random().toString(36).slice(2, 10)}.jsonl`,
   );
 
   // 1. Upload file using Voyage Files API
