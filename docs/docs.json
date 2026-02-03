@@ -881,6 +881,7 @@
               "railway",
               "render",
               "northflank",
+              "clowdbot",
               "install/bun"
             ]
           },
@@ -1192,6 +1193,7 @@
               "zh-CN/railway",
               "zh-CN/render",
               "zh-CN/northflank",
+              "zh-CN/clowdbot",
               "zh-CN/install/bun"
             ]
           },
