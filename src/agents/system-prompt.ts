@@ -3,6 +3,7 @@ import type { ResolvedTimeFormat } from "./date-time.js";
 import type { EmbeddedContextFile } from "./pi-embedded-helpers.js";
 import { SILENT_REPLY_TOKEN } from "../auto-reply/tokens.js";
 import { listDeliverableMessageChannels } from "../utils/message-channel.js";
+import { buildSecureCodingSection } from "./system-prompt-secure-coding.js";
 
 /**
  * Controls which hardcoded sections are included in the system prompt.
@@ -213,6 +214,8 @@ export function buildAgentSystemPrompt(params: {
     level: "minimal" | "extensive";
     channel: string;
   };
+  /** Enable secure coding guidelines in system prompt. Defaults to true when coding tools are available. */
+  secureCodingEnabled?: boolean;
 }) {
   const coreToolSummaries: Record<string, string> = {
     read: "Read file contents",
@@ -398,6 +401,11 @@ export function buildAgentSystemPrompt(params: {
     "Use plain human language for narration unless in a technical context.",
     "",
     ...buildSafetySection(),
+    ...buildSecureCodingSection({
+      isMinimal,
+      availableTools,
+      secureCodingEnabled: params.secureCodingEnabled,
+    }),
     "## OpenClaw CLI Quick Reference",
     "OpenClaw is controlled via subcommands. Do not invent commands.",
     "To manage the Gateway daemon service (start/stop/restart):",
