@@ -72,7 +72,7 @@ class MemoryDB {
     if (!connect) {
       throw new Error(
         "Failed to resolve 'connect' from @lancedb/lancedb. " +
-        "The module may not be compatible with this version of the plugin."
+          "The module may not be compatible with this version of the plugin.",
       );
     }
     this.db = await connect(this.dbPath);
@@ -170,7 +170,7 @@ class Embeddings {
     if (!apiKey || apiKey.trim().length === 0) {
       throw new Error(
         `Missing API key for ${provider} embeddings provider. ` +
-        `Please configure the embedding.apiKey in the memory-lancedb plugin settings.`
+          `Please configure the embedding.apiKey in the memory-lancedb plugin settings.`,
       );
     }
   }
@@ -195,7 +195,7 @@ class Embeddings {
       this.client = new OpenAI({ apiKey: this.apiKey });
     } catch (err) {
       const error = new Error(
-        `Failed to load OpenAI client. Make sure 'openai' package is installed. Error: ${String(err)}`
+        `Failed to load OpenAI client. Make sure 'openai' package is installed. Error: ${String(err)}`,
       );
       if (err instanceof Error) {
         // @ts-expect-error - Error.cause is available in Node 16.9+
@@ -221,7 +221,7 @@ class Embeddings {
       // Validate API key format before making request
       if (!this.apiKey || this.apiKey.trim().length === 0) {
         throw new Error(
-          `Google API key is missing or empty. Please configure a valid Google API key in the memory-lancedb plugin settings.`
+          `Google API key is missing or empty. Please configure a valid Google API key in the memory-lancedb plugin settings.`,
         );
       }
 
@@ -254,14 +254,14 @@ class Embeddings {
       // Validate response structure
       if (!payload.embedding || typeof payload.embedding !== "object") {
         throw new Error(
-          `Invalid Google Gemini API response: missing embedding object. Got: ${JSON.stringify(payload)}`
+          `Invalid Google Gemini API response: missing embedding object. Got: ${JSON.stringify(payload)}`,
         );
       }
 
       const embedding = payload.embedding as Record<string, unknown>;
       if (!Array.isArray(embedding.values)) {
         throw new Error(
-          `Invalid Google Gemini API response: embedding.values is not an array. Got: ${JSON.stringify(embedding)}`
+          `Invalid Google Gemini API response: embedding.values is not an array. Got: ${JSON.stringify(embedding)}`,
         );
       }
 
@@ -272,7 +272,7 @@ class Embeddings {
       // Verify all values are numbers
       if (!embedding.values.every((v) => typeof v === "number")) {
         throw new Error(
-          `Invalid Google Gemini API response: embedding.values contains non-numeric values`
+          `Invalid Google Gemini API response: embedding.values contains non-numeric values`,
         );
       }
 
@@ -355,7 +355,12 @@ const memoryPlugin = {
     const resolvedDbPath = api.resolvePath(cfg.dbPath!);
     const vectorDim = vectorDimsForModel(cfg.embedding.model ?? "text-embedding-3-small");
     const db = new MemoryDB(resolvedDbPath, vectorDim);
-    const embeddings = new Embeddings(cfg.embedding.provider, cfg.embedding.apiKey, cfg.embedding.model!, vectorDim);
+    const embeddings = new Embeddings(
+      cfg.embedding.provider,
+      cfg.embedding.apiKey,
+      cfg.embedding.model!,
+      vectorDim,
+    );
 
     api.logger.info(`memory-lancedb: plugin registered (db: ${resolvedDbPath}, lazy init)`);
 
@@ -410,17 +415,19 @@ const memoryPlugin = {
           } catch (err) {
             const errorMsg = err instanceof Error ? err.message : String(err);
             return {
-              content: [{
-                type: "text",
-                text: `Memory recall failed: ${errorMsg}. Please check your embedding provider configuration.`
-              }],
+              content: [
+                {
+                  type: "text",
+                  text: `Memory recall failed: ${errorMsg}. Please check your embedding provider configuration.`,
+                },
+              ],
               details: { error: errorMsg },
             };
           }
         },
-        },
-        { name: "memory_recall" },
-      );
+      },
+      { name: "memory_recall" },
+    );
 
     api.registerTool(
       {
@@ -480,14 +487,16 @@ const memoryPlugin = {
           } catch (err) {
             const errorMsg = err instanceof Error ? err.message : String(err);
             return {
-              content: [{
-                type: "text",
-                text: `Memory store failed: ${errorMsg}. Please check your embedding provider configuration.`
-              }],
+              content: [
+                {
+                  type: "text",
+                  text: `Memory store failed: ${errorMsg}. Please check your embedding provider configuration.`,
+                },
+              ],
               details: { error: errorMsg },
             };
           }
-          },
+        },
       },
       { name: "memory_store" },
     );
@@ -524,13 +533,13 @@ const memoryPlugin = {
                 };
               }
 
-            if (results.length === 1 && results[0].score > 0.9) {
-              await db.delete(results[0].entry.id);
-              return {
-                content: [{ type: "text", text: `Forgotten: "${results[0].entry.text}"` }],
-                details: { action: "deleted", id: results[0].entry.id },
-              };
-            }
+              if (results.length === 1 && results[0].score > 0.9) {
+                await db.delete(results[0].entry.id);
+                return {
+                  content: [{ type: "text", text: `Forgotten: "${results[0].entry.text}"` }],
+                  details: { action: "deleted", id: results[0].entry.id },
+                };
+              }
 
               const list = results
                 .map((r) => `- [${r.entry.id.slice(0, 8)}] ${r.entry.text.slice(0, 60)}...`)
@@ -556,10 +565,12 @@ const memoryPlugin = {
             } catch (err) {
               const errorMsg = err instanceof Error ? err.message : String(err);
               return {
-                content: [{
-                  type: "text",
-                  text: `Memory search failed: ${errorMsg}. Please check your embedding provider configuration.`
-                }],
+                content: [
+                  {
+                    type: "text",
+                    text: `Memory search failed: ${errorMsg}. Please check your embedding provider configuration.`,
+                  },
+                ],
                 details: { error: errorMsg },
               };
             }
@@ -569,7 +580,7 @@ const memoryPlugin = {
             content: [{ type: "text", text: "Provide query or memoryId." }],
             details: { error: "missing_param" },
           };
-          },
+        },
       },
       { name: "memory_forget" },
     );
@@ -631,38 +642,38 @@ const memoryPlugin = {
           return;
         }
 
-          try {
-            const vector = await embeddings.embed(event.prompt);
-            const results = await db.search(vector, 3, 0.3);
+        try {
+          const vector = await embeddings.embed(event.prompt);
+          const results = await db.search(vector, 3, 0.3);
 
-            if (results.length === 0) {
+          if (results.length === 0) {
             return;
           }
 
-            const memoryContext = results
-              .map((r) => `- [${r.entry.category}] ${r.entry.text}`)
-              .join("\n");
+          const memoryContext = results
+            .map((r) => `- [${r.entry.category}] ${r.entry.text}`)
+            .join("\n");
 
-            api.logger.info?.(`memory-lancedb: injecting ${results.length} memories into context`);
+          api.logger.info?.(`memory-lancedb: injecting ${results.length} memories into context`);
 
-            return {
-              prependContext: `<relevant-memories>\nThe following memories may be relevant to this conversation:\n${memoryContext}\n</relevant-memories>`,
-            };
-          } catch (err) {
-            const errorMsg = err instanceof Error ? err.message : String(err);
-            api.logger.warn(
-              `memory-lancedb: recall failed (${cfg.embedding.provider} provider, model: ${cfg.embedding.model}): ${errorMsg}`
-            );
-          }
-        });
-      }
+          return {
+            prependContext: `<relevant-memories>\nThe following memories may be relevant to this conversation:\n${memoryContext}\n</relevant-memories>`,
+          };
+        } catch (err) {
+          const errorMsg = err instanceof Error ? err.message : String(err);
+          api.logger.warn(
+            `memory-lancedb: recall failed (${cfg.embedding.provider} provider, model: ${cfg.embedding.model}): ${errorMsg}`,
+          );
+        }
+      });
+    }
 
-      // Auto-capture: analyze and store important information after agent ends
-      if (cfg.autoCapture) {
-        api.on("agent_end", async (event) => {
-          if (!event.success || !event.messages || event.messages.length === 0) {
-            return;
-          }
+    // Auto-capture: analyze and store important information after agent ends
+    if (cfg.autoCapture) {
+      api.on("agent_end", async (event) => {
+        if (!event.success || !event.messages || event.messages.length === 0) {
+          return;
+        }
 
         try {
           // Extract text content from messages (handling unknown[] type)
@@ -680,30 +691,30 @@ const memoryPlugin = {
               continue;
             }
 
-              const content = msgObj.content;
+            const content = msgObj.content;
 
-              // Handle string content directly
-              if (typeof content === "string") {
-                texts.push(content);
-                continue;
-              }
+            // Handle string content directly
+            if (typeof content === "string") {
+              texts.push(content);
+              continue;
+            }
 
-              // Handle array content (content blocks)
-              if (Array.isArray(content)) {
-                for (const block of content) {
-                  if (
-                    block &&
-                    typeof block === "object" &&
-                    "type" in block &&
-                    (block as Record<string, unknown>).type === "text" &&
-                    "text" in block &&
-                    typeof (block as Record<string, unknown>).text === "string"
-                  ) {
-                    texts.push((block as Record<string, unknown>).text as string);
-                  }
+            // Handle array content (content blocks)
+            if (Array.isArray(content)) {
+              for (const block of content) {
+                if (
+                  block &&
+                  typeof block === "object" &&
+                  "type" in block &&
+                  (block as Record<string, unknown>).type === "text" &&
+                  "text" in block &&
+                  typeof (block as Record<string, unknown>).text === "string"
+                ) {
+                  texts.push((block as Record<string, unknown>).text as string);
                 }
               }
             }
+          }
 
           // Filter for capturable content
           const toCapture = texts.filter((text) => text && shouldCapture(text));
@@ -711,11 +722,11 @@ const memoryPlugin = {
             return;
           }
 
-            // Store each capturable piece (limit to 3 per conversation)
-            let stored = 0;
-            for (const text of toCapture.slice(0, 3)) {
-              const category = detectCategory(text);
-              const vector = await embeddings.embed(text);
+          // Store each capturable piece (limit to 3 per conversation)
+          let stored = 0;
+          for (const text of toCapture.slice(0, 3)) {
+            const category = detectCategory(text);
+            const vector = await embeddings.embed(text);
 
             // Check for duplicates (high similarity threshold)
             const existing = await db.search(vector, 1, 0.95);
@@ -723,26 +734,26 @@ const memoryPlugin = {
               continue;
             }
 
-              await db.store({
-                text,
-                vector,
-                importance: 0.7,
-                category,
-              });
-              stored++;
-            }
-
-            if (stored > 0) {
-              api.logger.info(`memory-lancedb: auto-captured ${stored} memories`);
-            }
-          } catch (err) {
-            const errorMsg = err instanceof Error ? err.message : String(err);
-            api.logger.warn(
-              `memory-lancedb: capture failed (${cfg.embedding.provider} provider, model: ${cfg.embedding.model}): ${errorMsg}`
-            );
+            await db.store({
+              text,
+              vector,
+              importance: 0.7,
+              category,
+            });
+            stored++;
           }
-        });
-      }
+
+          if (stored > 0) {
+            api.logger.info(`memory-lancedb: auto-captured ${stored} memories`);
+          }
+        } catch (err) {
+          const errorMsg = err instanceof Error ? err.message : String(err);
+          api.logger.warn(
+            `memory-lancedb: capture failed (${cfg.embedding.provider} provider, model: ${cfg.embedding.model}): ${errorMsg}`,
+          );
+        }
+      });
+    }
 
     // ========================================================================
     // Service
@@ -751,12 +762,12 @@ const memoryPlugin = {
     api.registerService({
       id: "memory-lancedb",
       start: () => {
-          api.logger.info(
+        api.logger.info(
           `memory-lancedb: initialized (db: ${resolvedDbPath}, model: ${cfg.embedding.model})`,
-          );
+        );
       },
       stop: () => {
-          api.logger.info("memory-lancedb: stopped");
+        api.logger.info("memory-lancedb: stopped");
       },
     });
   },
