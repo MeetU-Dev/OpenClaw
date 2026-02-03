@@ -215,7 +215,7 @@ export function buildAgentSystemPrompt(params: {
     channel: string;
   };
   /** Enable secure coding guidelines in system prompt. Defaults to true when coding tools are available. */
-  secureCodingEnabled?: boolean;
+  secureCodingGuidelines?: boolean;
 }) {
   const coreToolSummaries: Record<string, string> = {
     read: "Read file contents",
@@ -404,7 +404,7 @@ export function buildAgentSystemPrompt(params: {
     ...buildSecureCodingSection({
       isMinimal,
       availableTools,
-      secureCodingEnabled: params.secureCodingEnabled,
+      secureCodingEnabled: params.secureCodingGuidelines,
     }),
     "## OpenClaw CLI Quick Reference",
     "OpenClaw is controlled via subcommands. Do not invent commands.",
